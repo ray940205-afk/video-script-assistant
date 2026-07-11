@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>吃完了超无聊的小助手</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar" aria-label="工作区导航">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">片</div>
+          <div>
+            <h1>吃完了超无聊的小助手</h1>
+            <p>视频脚本拆解原型</p>
+          </div>
+        </div>
+
+        <nav class="steps" aria-label="流程">
+          <a class="step is-active" href="#input-panel">
+            <span>1</span>
+            输入视频
+          </a>
+          <a class="step" href="#analysis-panel">
+            <span>2</span>
+            拆解脚本
+          </a>
+          <a class="step" href="#output-panel">
+            <span>3</span>
+            导出文档
+          </a>
+          <a class="step" href="#template-panel">
+            <span>4</span>
+            选择模板
+          </a>
+          <a class="step" href="#draft-panel">
+            <span>5</span>
+            生成草稿
+          </a>
+        </nav>
+
+        <section class="side-note">
+          <h2>1.1 原型范围</h2>
+          <p>支持拆脚本、选领域模板、上传素材，并生成竖屏纯剪辑草稿方案。真实 AI 和视频渲染后续接入。</p>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Script Deconstruction</p>
+            <h2>把视频链接或素材转成可复用脚本与剪辑草稿</h2>
+          </div>
+          <button class="ghost-button" id="resetButton" type="button" title="重置当前内容">重置</button>
+        </header>
+
+        <section class="input-panel" id="input-panel">
+          <div class="panel-header">
+            <h3>输入视频</h3>
+            <p>支持粘贴任意平台链接，也支持上传本地视频文件。</p>
+          </div>
+
+          <div class="input-grid">
+            <label class="field">
+              <span>视频链接</span>
+              <div class="url-row">
+                <input id="videoUrl" type="url" placeholder="粘贴抖音、小红书、B站、YouTube 等视频链接" />
+                <button id="detectButton" type="button">识别</button>
+              </div>
+            </label>
+
+            <label class="upload-box" for="videoFile">
+              <input id="videoFile" type="file" accept="video/*" />
+              <span class="upload-icon" aria-hidden="true">↑</span>
+              <strong>上传视频文件</strong>
+              <small>MP4、MOV、WEBM 等常见格式</small>
+            </label>
+          </div>
+
+          <div class="status-row">
+            <span class="platform-pill" id="platformPill">等待输入</span>
+            <span id="sourceSummary">链接识别和视频上传结果会显示在这里。</span>
+          </div>
+        </section>
+
+        <section class="preview-analysis-grid">
+          <article class="preview-card">
+            <div class="panel-header">
+              <h3>视频预览</h3>
+              <p>上传文件后可直接预览；链接视频后续接入真实解析。</p>
+            </div>
+            <div class="video-frame" id="videoFrame">
+              <video id="videoPreview" controls hidden></video>
+              <div class="empty-preview" id="emptyPreview">
+                <div class="film-strip" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <p>等待视频素材</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="analysis-card" id="analysis-panel">
+            <div class="panel-header">
+              <h3>拆解设置</h3>
+              <p>选择你想要的输出重点。</p>
+            </div>
+
+            <div class="option-list">
+              <label><input type="checkbox" checked /> 视频内容摘要</label>
+              <label><input type="checkbox" checked /> 时间线脚本</label>
+              <label><input type="checkbox" checked /> 完整旁白稿</label>
+              <label><input type="checkbox" checked /> 标题/开头钩子</label>
+              <label><input type="checkbox" checked /> 镜头拆解</label>
+              <label><input type="checkbox" checked /> 可复拍脚本</label>
+            </div>
+
+            <button class="primary-button" id="analyzeButton" type="button">开始拆解</button>
+          </article>
+        </section>
+
+        <section class="result-panel" id="output-panel">
+          <div class="result-toolbar">
+            <div>
+              <h3>脚本拆解结果</h3>
+              <p id="resultHint">点击“开始拆解”后生成示例结果。</p>
+            </div>
+            <div class="action-row">
+              <button class="ghost-button" id="copyButton" type="button">复制</button>
+              <button class="primary-button compact" id="exportButton" type="button">导出 Word</button>
+            </div>
+          </div>
+
+          <article class="script-output" id="scriptOutput" contenteditable="true" aria-label="脚本拆解结果编辑区">
+            <h4>等待生成</h4>
+            <p>这里会展示视频摘要、时间线脚本、完整旁白稿和可复拍脚本。生成后可以直接编辑、复制或导出 Word。</p>
+          </article>
+        </section>
+
+        <section class="template-panel" id="template-panel">
+          <div class="panel-header">
+            <h3>选择领域模板</h3>
+            <p>可使用拆解脚本，也可以选择领域模板生成新视频剪辑草稿。</p>
+          </div>
+
+          <div class="template-grid" id="templateGrid" aria-label="领域模板">
+            <button class="template-card is-selected" type="button" data-template="探店视频">
+              <strong>探店视频</strong>
+              <span>地点亮点、体验过程、结尾推荐</span>
+            </button>
+            <button class="template-card" type="button" data-template="美食测评">
+              <strong>美食测评</strong>
+              <span>开箱/上桌、口感评价、价格建议</span>
+            </button>
+            <button class="template-card" type="button" data-template="产品种草">
+              <strong>产品种草</strong>
+              <span>痛点、卖点、使用场景、行动引导</span>
+            </button>
+            <button class="template-card" type="button" data-template="口播知识">
+              <strong>口播知识</strong>
+              <span>问题引入、三点拆解、总结提醒</span>
+            </button>
+            <button class="template-card" type="button" data-template="房产介绍">
+              <strong>房产介绍</strong>
+              <span>区位、户型、动线、卖点、看房引导</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="draft-builder" id="draft-panel">
+          <div class="draft-controls">
+            <article class="material-card">
+              <div class="panel-header">
+                <h3>上传生成素材</h3>
+                <p>用于纯剪辑草稿：视频片段、图片、配音、产品图或门店/房源素材。</p>
+              </div>
+
+              <label class="upload-box material-upload" for="materialFiles">
+                <input id="materialFiles" type="file" accept="video/*,image/*,audio/*" multiple />
+                <span class="upload-icon" aria-hidden="true">↑</span>
+                <strong>上传素材</strong>
+                <small>可一次选择多个文件</small>
+              </label>
+
+              <div class="material-list" id="materialList">
+                <p>还没有上传素材。</p>
+              </div>
+            </article>
+
+            <article class="draft-settings">
+              <div class="panel-header">
+                <h3>生成设置</h3>
+                <p>1.1 先生成竖屏 9:16 的纯剪辑草稿方案。</p>
+              </div>
+
+              <div class="setting-group">
+                <span>视频比例</span>
+                <div class="locked-ratio">9:16 竖屏</div>
+              </div>
+
+              <div class="setting-group">
+                <span>成片时长</span>
+                <div class="segmented" id="durationGroup">
+                  <button class="is-selected" type="button" data-duration="15">15 秒</button>
+                  <button type="button" data-duration="30">30 秒</button>
+                  <button type="button" data-duration="60">60 秒</button>
+                </div>
+              </div>
+
+              <button class="primary-button" id="generateDraftButton" type="button">生成剪辑草稿</button>
+            </article>
+          </div>
+
+          <section class="draft-result">
+            <div class="result-toolbar">
+              <div>
+                <h3>竖屏剪辑草稿</h3>
+                <p id="draftHint">选择模板并上传素材后，可生成剪辑方案。</p>
+              </div>
+              <div class="action-row">
+                <button class="ghost-button" id="copyDraftButton" type="button">复制方案</button>
+                <button class="primary-button compact" id="exportDraftButton" type="button">导出方案</button>
+              </div>
+            </div>
+
+            <div class="draft-output-grid">
+              <div class="phone-preview" aria-label="竖屏草稿预览">
+                <div class="phone-screen">
+                  <div class="phone-status">9:16</div>
+                  <div class="phone-title" id="phoneTemplate">探店视频</div>
+                  <div class="phone-scenes" id="phoneScenes">
+                    <span>钩子</span>
+                    <span>过程</span>
+                    <span>卖点</span>
+                    <span>收尾</span>
+                  </div>
+                </div>
+              </div>
+
+              <article class="script-output draft-output" id="draftOutput" contenteditable="true" aria-label="剪辑草稿方案编辑区">
+                <h4>等待生成剪辑草稿</h4>
+                <p>这里会展示素材匹配表、剪辑节奏、字幕建议和成片结构。当前版本生成方案，不直接渲染真实视频。</p>
+              </article>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
